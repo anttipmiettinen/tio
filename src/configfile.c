@@ -146,6 +146,25 @@ static void config_get_bool(GKeyFile *key_file, gchar *group, gchar *key, bool *
     *dest = value;
 }
 
+static void config_get_timestamp(GKeyFile *key_file, char *group,
+				 char *key, char *fkey,
+				 timestamp_t *ts)
+{
+    char *string = NULL;
+
+    config_get_bool(key_file, group, key, (bool*)ts);
+    if (*ts != TIMESTAMP_NONE)
+    {
+        config_get_string(key_file, group, fkey, &string, "24hour", "24hour-start", "24hour-delta", "iso8601", "epoch", NULL);
+        if (string != NULL)
+        {
+            option_parse_timestamp(string, ts);
+            g_free((void *)string);
+            string = NULL;
+        }
+    }
+}
+
 static void config_parse_keys(GKeyFile *key_file, char *group)
 {
     char *string = NULL;
@@ -204,17 +223,10 @@ static void config_parse_keys(GKeyFile *key_file, char *group)
         g_free((void *)string);
         string = NULL;
     }
-    config_get_bool(key_file, group, "timestamp", (bool*) &option.timestamp);
-    if (option.timestamp != TIMESTAMP_NONE)
-    {
-        config_get_string(key_file, group, "timestamp-format", &string, "24hour", "24hour-start", "24hour-delta", "iso8601", "epoch", NULL);
-        if (string != NULL)
-        {
-            option_parse_timestamp(string, &option.timestamp);
-            g_free((void *)string);
-            string = NULL;
-        }
-    }
+    config_get_timestamp(key_file, group, "timestamp", "timestamp-format",
+			 &option.timestamp);
+    config_get_timestamp(key_file, group, "log-timestamp",
+			 "log-timestamp-format", &option.log_timestamp);
     config_get_integer(key_file, group, "timestamp-timeout", &option.timestamp_timeout, 0, INT_MAX);
     config_get_bool(key_file, group, "log", &option.log);
     config_get_string(key_file, group, "log-file", &option.log_filename, NULL);

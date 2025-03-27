@@ -266,20 +266,32 @@ static void echo_buffer(char buffer[], ssize_t len)
     if (option.timestamp)
     {
         char *pTimeStampNow;
-        pTimeStampNow = timestamp_current_time();
+        pTimeStampNow = timestamp_current_time(option.timestamp);
         if (pTimeStampNow)
         {
             tio_printf("%s", buffer); //does timestamps for us
             if (option.log)
             {
-                log_printf("\n[%s] %s", pTimeStampNow, buffer);
+		if (option.log_timestamp)
+		{
+		    log_printf("\n[%s] %s",
+			       timestamp_current_time(option.log_timestamp),
+			       buffer);
+		}
+		else
+		{
+		    log_printf("%s", buffer);
+		}
             }
         }
     } else {
+	if (option.log && option.log_timestamp)
+	{
+	    log_printf("\n[%s]", timestamp_current_time(option.log_timestamp));
+	}
         for (ssize_t i=0; i<len; i++)
         {
             putchar(buffer[i]);
-
             if (option.log)
             {
                 log_putc(buffer[i]);
