@@ -65,6 +65,7 @@ struct option_t
     bool log;
     bool log_append;
     bool log_strip;
+    timestamp_t log_timestamp;
     bool local_echo;
     timestamp_t timestamp;
     char *log_filename;
