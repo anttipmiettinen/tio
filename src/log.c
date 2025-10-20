@@ -26,9 +26,10 @@
 #include "print.h"
 #include "fs.h"
 
-#define IS_ESC_CSI_INTERMEDIATE_CHAR(c) ((c >= 0x20) && (c <= 0x3F))
-#define IS_ESC_END_CHAR(c)              ((c >= 0x30) && (c <= 0x7E))
-#define IS_CTRL_CHAR(c)                 ((c >= 0x00) && (c <= 0x1F))
+#define IS_ESC_CSI_INTERMEDIATE_CHAR(c) (((c) >= 0x20) && ((c) <= 0x3F))
+#define IS_ESC_END_CHAR(c)              (((c) >= 0x30) && ((c) <= 0x7E))
+#define IS_CTRL_CHAR(c)                 (((c) >= 0x00) && ((c) <= 0x1F) \
+					 && ((c) != 0x9))
 
 static FILE *fp = NULL;
 static char file_buffer[BUFSIZ];
